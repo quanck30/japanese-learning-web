@@ -42,7 +42,7 @@ export default async function Results({ searchParams }: { searchParams: Promise<
   return (
     <div>
       <h1 className="mb-1 text-xl font-bold">Kết quả</h1>
-      <p className="mb-4 text-sm text-ink-muted">Tất cả các lần nộp, mới nhất ở trên. Có {total} lượt.</p>
+      <p className="mb-4 text-sm text-ink-muted">Tất cả các lần nộp, mới nhất ở trên. Có {total} lượt. Bấm vào tên để xem sai câu nào.</p>
       <ExerciseFilter exercises={exercises} value={slug} />
       {rows.length === 0 ? (
         <p className="rounded-xl border border-line bg-paper p-6 text-center text-ink-muted">Chưa có bài nộp nào.</p>
@@ -62,7 +62,7 @@ export default async function Results({ searchParams }: { searchParams: Promise<
                 <tr key={s.id}>
                   <td className="whitespace-nowrap px-3 py-2.5 text-ink-muted">{fmt(s.created_at)}</td>
                   <td className="px-3 py-2.5">
-                    <div className="font-semibold [overflow-wrap:anywhere]">{s.name}</div>
+                    <Link href={`/admin/results/${s.id}`} className="font-semibold text-accent underline-offset-4 [overflow-wrap:anywhere] hover:underline">{s.name}</Link>
                     <div className="text-xs text-ink-muted sm:hidden">{title(s.exercise_slug)}</div>
                   </td>
                   <td className="hidden px-3 py-2.5 sm:table-cell">{title(s.exercise_slug)}</td>

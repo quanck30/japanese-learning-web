@@ -1,6 +1,7 @@
 "use server";
 
 import { getExercise } from "@/lib/data";
+import { isCorrect, type Answer } from "@/lib/grade";
 import { adminDb } from "@/lib/supabase";
 
 export type QuestionResult = {
@@ -18,14 +19,6 @@ export type SubmitResult = ({ ok: true } & GradeResult) | { ok: false; error: st
 const MAX_NAME = 60;
 const MAX_INPUT = 100;
 
-// 入力式：カタカナ→ひらがな、空白を除く
-function normalize(s: string) {
-  return s
-    .normalize("NFKC")
-    .replace(/[ァ-ヶ]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0x60))
-    .replace(/\s+/g, "");
-}
-
 export async function gradeExercise(slug: string, name: string, answers: Record<string, number | string>): Promise<SubmitResult> {
   // 誰でも呼べるので、型どおりの値が来るとは限らない
   const student = typeof name === "string" ? name.trim().slice(0, MAX_NAME) : "";
@@ -39,24 +32,22 @@ export async function gradeExercise(slug: string, name: string, answers: Record<
     let score = 0;
     let total = 0;
     const results: QuestionResult[] = [];
-    const saved: Record<string, number | string | null> = {}; // 問題にある id だけ保存する
+    const saved: Record<string, Answer> = {}; // 問題にある id だけ保存する
     for (const q of ex.sections.flatMap((s) => s.questions)) {
       const pts = q.points ?? 1;
       total += pts;
       const a = Object.hasOwn(answers, q.id) ? answers[q.id] : undefined;
-      let ok = false;
       let correct: number | string;
       if (q.type === "input") {
         const typed = typeof a === "string" ? a.trim().slice(0, MAX_INPUT) : "";
-        ok = typed !== "" && q.accept.some((x) => normalize(x) === normalize(typed));
         correct = q.accept[0];
         saved[q.id] = typed || null;
       } else {
         const picked = typeof a === "number" && Number.isInteger(a) && a >= 1 && a <= q.options.length ? a : null;
-        ok = picked === q.answer;
         correct = q.answer;
         saved[q.id] = picked;
       }
+      const ok = isCorrect(q, saved[q.id]);
       if (ok) score += pts;
       results.push({ id: q.id, ok, points: pts, correct, explanation: q.explanation });
     }
