@@ -84,4 +84,12 @@ body {
 .flip-inner.flipped { transform: rotateY(180deg); }
 .flip-face { backface-visibility: hidden; -webkit-backface-visibility: hidden; grid-area: 1 / 1; }
 .flip-back { transform: rotateY(180deg); }
-@media (prefers-reduced-motion: reduce) { .flip-inner { transition: none; } }
+/* 次のカードは下から浮き上がり、前のカードは左から戻る（transform はめくりで使うので、scale などを個別に動かす） */
+.card-in { animation: card-in 0.25s ease-out; }
+.card-back { animation: card-back 0.3s ease-out; }
+@keyframes card-in { from { scale: 0.94; } }
+@keyframes card-back { from { translate: -110% 0; rotate: -12deg; } }
+@media (prefers-reduced-motion: reduce) {
+  .flip-inner { transition: none; }
+  .card-in, .card-back { animation: none; }
+}
