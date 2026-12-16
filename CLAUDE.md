@@ -155,7 +155,7 @@ src/lib/vocabRound.ts     単語カードの進み具合（nihongo:vocab:<slug>�
 ## PWA（ホーム画面に追加）
 
 - `src/app/manifest.ts` で、スマホのホーム画面に追加してアプリのように開ける（standalone）。
-- アイコン：`public/image/` に `icon-192.png` と `icon-512.png`（manifest 用）、`src/app/` に `icon.png`（favicon）と `apple-icon.png`（iPhone 用）。`src/app/` の2つは Next.js が自動で読むので、`metadata.icons` は書かない。
+- アイコン：`public/image/` に `icon-192.png` と `icon-512.png`（manifest 用。192 はサイト内のロゴにも使う）、`src/app/` に `icon.png`（favicon）と `apple-icon.png`（iPhone 用）。`src/app/` の2つは Next.js が自動で読むので、`metadata.icons` は書かない。
 - `theme_color` は `#142076`（アイコンの色）。サイトの主色（藍 #24507e）とは別。
 - **オフラインには未対応**（service worker なし）。
 - standalone にはブラウザの「戻る」が無いので、どのページにもナビか戻るリンクを置く。

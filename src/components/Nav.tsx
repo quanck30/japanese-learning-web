@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -34,7 +35,7 @@ export function Sidebar() {
   return (
     <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col border-r border-rule bg-surface md:flex">
       <Link href="/" className="flex items-center gap-3 px-5 pb-6 pt-7">
-        <span className="grid size-10 place-items-center rounded-lg bg-ai font-maru text-xl font-bold text-white">日</span>
+        <Image src="/image/icon-192.png" alt="" width={40} height={40} className="rounded-lg" />
         <span className="font-maru text-lg font-bold leading-tight text-ai-deep">
           日本語クラス
           <span className="block font-sans text-xs font-normal text-ink-2">Lớp tiếng Nhật</span>
@@ -80,7 +81,7 @@ export function MobileBar() {
     <>
       <header className="sticky top-0 z-20 flex items-center justify-between border-b border-rule bg-surface/95 px-4 py-2.5 backdrop-blur md:hidden">
         <Link href="/" className="flex items-center gap-2">
-          <span className="grid size-7 place-items-center rounded-md bg-ai font-maru text-sm font-bold text-white">日</span>
+          <Image src="/image/icon-192.png" alt="" width={32} height={32} className="rounded-md" />
           <span className="font-maru font-bold text-ai-deep">日本語クラス</span>
         </Link>
         {name && <span className="max-w-[45%] truncate text-sm text-ink-2">{name}</span>}
