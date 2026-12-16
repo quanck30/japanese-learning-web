@@ -116,6 +116,7 @@ src/app/
   grammar/ grammar/[slug] 文法ページ
   kanji/ kanji/[slug]     漢字セット
   vocab/ vocab/[slug]     単語帳
+  manifest.ts             PWA の設定
   admin/                  管理画面（一覧・JSON取り込み・結果・ログイン）
 src/components/           ExerciseRunner, KanjiBoard, StrokeOrder, VocabStudy, Flashcards, Rich, Nav, ui …
 src/lib/types.ts          全データ型（正）
@@ -150,6 +151,14 @@ src/lib/vocabRound.ts     単語カードの進み具合（nihongo:vocab:<slug>�
 
 テーブル：`exercises`, `grammar_pages`, `kanji_sets`, `vocab_decks`, `submissions`, `kanji_strokes`（筆順）。
 本体は JSON（jsonb）で持ち、slug・type・lesson_date・published などを列にする。
+
+## PWA（ホーム画面に追加）
+
+- `src/app/manifest.ts` で、スマホのホーム画面に追加してアプリのように開ける（standalone）。
+- アイコン：`public/image/` に `icon-192.png` と `icon-512.png`（manifest 用）、`src/app/` に `icon.png`（favicon）と `apple-icon.png`（iPhone 用）。`src/app/` の2つは Next.js が自動で読むので、`metadata.icons` は書かない。
+- `theme_color` は `#142076`（アイコンの色）。サイトの主色（藍 #24507e）とは別。
+- **オフラインには未対応**（service worker なし）。
+- standalone にはブラウザの「戻る」が無いので、どのページにもナビか戻るリンクを置く。
 
 ## 守ること
 

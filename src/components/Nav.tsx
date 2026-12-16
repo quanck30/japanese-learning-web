@@ -86,7 +86,7 @@ export function MobileBar() {
         {name && <span className="max-w-[45%] truncate text-sm text-ink-2">{name}</span>}
       </header>
       {/* 画面の下端はスマホ本体のジェスチャーと重なって押しにくいので、ボタンを少し上げる */}
-      <nav className="fixed inset-x-0 bottom-0 z-20 border-t border-rule bg-surface/95 pb-[calc(0.875rem+env(safe-area-inset-bottom))] backdrop-blur md:hidden">
+      <nav className="fixed inset-x-0 bottom-0 z-20 border-t border-rule bg-surface/95 pb-[max(0.875rem,env(safe-area-inset-bottom))] backdrop-blur md:hidden">
         <div className="grid grid-cols-6">
           {items.map((it) => {
             const on = active(path, it.href);

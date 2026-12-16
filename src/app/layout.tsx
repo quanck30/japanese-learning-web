@@ -14,9 +14,10 @@ import { Sidebar, MobileBar } from "@/components/Nav";
 export const metadata: Metadata = {
   title: "日本語クラス",
   description: "Bài tập, ngữ pháp, Kanji và từ vựng cho lớp tiếng Nhật",
+  appleWebApp: { capable: true, title: "日本語", statusBarStyle: "default" },
 };
 
-export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#24507e" };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#142076" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
