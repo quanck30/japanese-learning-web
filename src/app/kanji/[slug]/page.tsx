@@ -2,14 +2,15 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { Page, Title, Button } from "@/components/ui";
 import { KanjiBoard } from "@/components/KanjiBoard";
-import { getKanjiSet, homeworkOf, listHomework } from "@/lib/data";
+import { getKanjiSet, getStrokes, homeworkOf, listHomework } from "@/lib/data";
 import { fmtDate } from "@/lib/format";
 
 export default async function KanjiSetPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const set = await getKanjiSet(slug);
   if (!set) notFound();
-  const hw = homeworkOf(set, await listHomework());
+  const [homework, strokes] = await Promise.all([listHomework(), getStrokes(set.kanji.map((k) => k.char))]);
+  const hw = homeworkOf(set, homework);
   return (
     <Page wide>
       <Title
@@ -19,7 +20,7 @@ export default async function KanjiSetPage({ params }: { params: Promise<{ slug:
       >
         {set.title}
       </Title>
-      <KanjiBoard kanji={set.kanji} />
+      <KanjiBoard kanji={set.kanji} strokes={strokes} />
       <p className="mt-10 text-xs text-ink-2">Dữ liệu thứ tự nét: KanjiVG © Ulrich Apel (CC BY-SA 3.0)</p>
     </Page>
   );

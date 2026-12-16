@@ -55,6 +55,9 @@
 - 授業ごとの漢字セット。田字格のマスで一覧表示。
 - **漢字カード（全情報）**：漢字・漢越音（Hán Việt）・意味・音読み・訓読み・熟語（読み＋意味）。
 - **筆順**：アニメーション再生と「1画ずつ」表示。データは KanjiVG（CC BY-SA 3.0、クレジット表記を必ず残す）。
+  - 筆順は **DB の `kanji_strokes` テーブル**から取る（KanjiVG の全 6,712 字を登録済み）。授業ごとの JSON には筆順を書かない。
+  - 漢字ページ（サーバー側）で、セット内の漢字の筆順を `kanji_strokes` から `in` でまとめて取得し、`KanjiBoard`／`StrokeOrder` に props で渡す。
+  - `kanji_strokes` に無い字は「Chưa có dữ liệu nét viết」と表示するだけで、エラーにしない。
 - PC：グリッド＋右に詳細パネル。スマホ：タップでボトムシート。
 
 #### 6. 漢字の練習問題
@@ -119,7 +122,6 @@ src/lib/auth.ts           管理者のログイン状態。各ページ・各 Ac
 src/lib/schema.ts         取り込む JSON の Zod 検証
 src/lib/mock.ts           サンプルデータ（画面では未使用）
 src/lib/student.ts        localStorage（nihongo:name / nihongo:done）
-src/data/strokes.json     筆順データ
 ```
 
 ## データ（JSON）
@@ -142,7 +144,7 @@ src/data/strokes.json     筆順データ
 
 ## DB（予定）
 
-テーブル：`exercises`, `grammar_pages`, `kanji_sets`, `vocab_decks`, `submissions`。
+テーブル：`exercises`, `grammar_pages`, `kanji_sets`, `vocab_decks`, `submissions`, `kanji_strokes`（筆順）。
 本体は JSON（jsonb）で持ち、slug・type・lesson_date・published などを列にする。
 
 ## 守ること
@@ -170,4 +172,5 @@ src/data/strokes.json     筆順データ
 - [x] 提出の保存と結果一覧
 - [x] 公開／非公開・削除
 - [ ] 聴解の音声アップロード
-- [ ] KanjiVG 全データ対応
+- [x] kanji_strokes テーブル作成・KanjiVG 全字登録
+- [x] 筆順を kanji_strokes（DB）から読む

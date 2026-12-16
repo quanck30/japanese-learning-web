@@ -6,11 +6,11 @@ import { StrokeOrder } from "./StrokeOrder";
 
 const kun = (k: string) => (k.includes(".") ? k.replace(".", "（") + "）" : k);
 
-function Detail({ k, n, total, onPrev, onNext }: { k: KanjiCard; n: number; total: number; onPrev: () => void; onNext: () => void }) {
+function Detail({ k, paths, n, total, onPrev, onNext }: { k: KanjiCard; paths?: string[]; n: number; total: number; onPrev: () => void; onNext: () => void }) {
   return (
     <div>
       <div className="flex flex-col items-center gap-5 sm:flex-row sm:items-start">
-        <StrokeOrder key={k.char} char={k.char} size={200} />
+        <StrokeOrder key={k.char} char={k.char} paths={paths} size={200} />
         <div className="w-full flex-1">
           <p className="font-maru text-3xl font-bold tracking-wider text-ok">{k.hanviet}</p>
           <p className="mb-4 text-lg">{k.meaning}</p>
@@ -51,7 +51,7 @@ function Detail({ k, n, total, onPrev, onNext }: { k: KanjiCard; n: number; tota
   );
 }
 
-export function KanjiBoard({ kanji }: { kanji: KanjiCard[] }) {
+export function KanjiBoard({ kanji, strokes }: { kanji: KanjiCard[]; strokes: Record<string, string[]> }) {
   const [sel, setSel] = useState(0);
   const [sheet, setSheet] = useState(false); // スマホ：下から出るシート
   const k = kanji[sel];
@@ -86,7 +86,7 @@ export function KanjiBoard({ kanji }: { kanji: KanjiCard[] }) {
 
       {/* PC：右側に詳細 */}
       <div className="sticky top-8 hidden self-start rounded-xl border border-rule bg-surface p-6 lg:block">
-        <Detail k={k} n={sel} total={kanji.length} {...nav} />
+        <Detail k={k} paths={strokes[k.char]} n={sel} total={kanji.length} {...nav} />
       </div>
 
       {/* スマホ・タブレット：シート */}
@@ -103,7 +103,7 @@ export function KanjiBoard({ kanji }: { kanji: KanjiCard[] }) {
                 ×
               </button>
             </div>
-            <Detail k={k} n={sel} total={kanji.length} {...nav} />
+            <Detail k={k} paths={strokes[k.char]} n={sel} total={kanji.length} {...nav} />
           </div>
         </div>
       )}

@@ -1,24 +1,44 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import strokes from "@/data/strokes.json";
+import { ignoreKey } from "@/lib/keys";
 
-// 筆順データ：KanjiVG（CC BY-SA 3.0）
-const DATA = strokes as Record<string, string[]>;
 const STROKE_MS = 550;
 
-export function StrokeOrder({ char, size = 200 }: { char: string; size?: number }) {
-  const paths = DATA[char];
+// 最後の画の次は1画目に戻る
+const nextStroke = (s: number, total: number) => (s >= total ? 1 : s + 1);
+
+// paths：筆順データ（DB の kanji_strokes。KanjiVG, CC BY-SA 3.0）。無ければ字だけを表示する
+export function StrokeOrder({ char, paths, size = 200 }: { char: string; paths?: string[]; size?: number }) {
   const [shown, setShown] = useState(paths?.length ?? 0); // 何画目まで表示するか
   const [playing, setPlaying] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
 
+  // ← → キーで1画ずつ戻る・進む
+  const total = paths?.length ?? 0;
+  useEffect(() => {
+    if (!total) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+      if (ignoreKey(e)) return;
+      e.preventDefault();
+      if (timer.current) clearTimeout(timer.current);
+      setPlaying(false);
+      setShown((s) => (e.key === "ArrowRight" ? nextStroke(s, total) : Math.max(1, s - 1)));
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [total]);
+
   if (!paths) {
     return (
-      <div className="grid place-items-center rounded-xl border border-line bg-bg text-6xl" style={{ width: size, height: size }}>
-        {char}
+      <div className="flex flex-col items-center gap-2">
+        <div className="denjikaku grid place-items-center border border-shu/30 bg-surface font-serif text-8xl" style={{ width: size, height: size }} lang="ja">
+          {char}
+        </div>
+        <p className="text-sm text-ink-muted">Chưa có dữ liệu nét viết</p>
       </div>
     );
   }
@@ -40,7 +60,7 @@ export function StrokeOrder({ char, size = 200 }: { char: string; size?: number 
   const step = () => {
     if (timer.current) clearTimeout(timer.current);
     setPlaying(false);
-    setShown((s) => (s >= paths.length ? 1 : s + 1));
+    setShown((s) => nextStroke(s, paths.length));
   };
 
   return (
@@ -81,6 +101,7 @@ export function StrokeOrder({ char, size = 200 }: { char: string; size?: number 
           {shown}/{paths.length} nét
         </span>
       </div>
+      <p className="hidden text-xs text-ink-muted lg:block">Phím ← → để lùi / tiến từng nét</p>
     </div>
   );
 }

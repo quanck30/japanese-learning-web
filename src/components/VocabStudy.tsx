@@ -1,22 +1,21 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { ignoreKey } from "@/lib/keys";
 import type { VocabCard } from "@/lib/types";
+import { makeQuiz, shuffle } from "@/lib/vocabQuiz";
 import { Rich } from "./Rich";
-
-function shuffle<T>(a: T[]) {
-  const b = [...a];
-  for (let i = b.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [b[i], b[j]] = [b[j], b[i]];
-  }
-  return b;
-}
 
 export function VocabStudy({ cards }: { cards: VocabCard[] }) {
   const [mode, setMode] = useState<"cards" | "quiz">("cards");
   return (
-    <div className="mx-auto max-w-xl">
+    <div
+      className="mx-auto max-w-xl"
+      // マウスで押したボタンにフォーカスが残ると、スペースキーがカードではなくボタンに効いてしまう
+      onClick={(e) => {
+        if (e.detail > 0 && document.activeElement instanceof HTMLElement) document.activeElement.blur();
+      }}
+    >
       <div className="mb-5 grid grid-cols-2 rounded-lg border border-rule bg-surface p-1 text-sm font-semibold">
         {(["cards", "quiz"] as const).map((m) => (
           <button
@@ -37,13 +36,36 @@ function Flashcards({ cards }: { cards: VocabCard[] }) {
   const [order, setOrder] = useState(cards);
   const [i, setI] = useState(0);
   const [flipped, setFlipped] = useState(false);
+  // カードを替えるたびに増やし、めくりの動きを省いて表から出す（戻る途中で次の意味が見えないように）
+  const [turn, setTurn] = useState(0);
   const touchX = useRef<number | null>(null);
   const c = order[i];
 
   const go = (d: number) => {
+    const next = i + d;
+    if (next < 0 || next >= order.length) return;
+    setI(next);
     setFlipped(false);
-    setI((x) => Math.min(order.length - 1, Math.max(0, x + d)));
+    setTurn((t) => t + 1);
   };
+
+  // ← → でカードを替える、スペースでめくる
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (ignoreKey(e)) return;
+      if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+        e.preventDefault();
+        go(e.key === "ArrowRight" ? 1 : -1);
+      } else if (e.key === " ") {
+        // Tab で選んだボタンやリンクは、スペースで普通に押せるようにする
+        if (e.target instanceof HTMLElement && e.target.closest("button, a")) return;
+        e.preventDefault();
+        if (!e.repeat) setFlipped((f) => !f);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
 
   return (
     <div>
@@ -56,6 +78,7 @@ function Flashcards({ cards }: { cards: VocabCard[] }) {
             setOrder(shuffle(cards));
             setI(0);
             setFlipped(false);
+            setTurn((t) => t + 1);
           }}
           className="font-semibold text-accent"
         >
@@ -67,7 +90,8 @@ function Flashcards({ cards }: { cards: VocabCard[] }) {
       </div>
 
       <div
-        className="flip h-72 cursor-pointer select-none md:h-80"
+        // 横スワイプをブラウザの「戻る」に取られないようにする（縦スクロールと拡大は残す）
+        className="flip h-72 cursor-pointer touch-pan-y touch-pinch-zoom select-none md:h-80"
         onClick={() => setFlipped((f) => !f)}
         onTouchStart={(e) => (touchX.current = e.touches[0].clientX)}
         onTouchEnd={(e) => {
@@ -77,7 +101,7 @@ function Flashcards({ cards }: { cards: VocabCard[] }) {
           touchX.current = null;
         }}
       >
-        <div className={`flip-inner h-full ${flipped ? "flipped" : ""}`}>
+        <div key={turn} className={`flip-inner h-full ${flipped ? "flipped" : ""}`}>
           <div className="flip-face denjikaku flex flex-col items-center justify-center rounded-xl border border-rule bg-surface p-6">
             <p className="mb-1 text-lg text-ink-muted" lang="ja">
               {c.reading}
@@ -112,28 +136,10 @@ function Flashcards({ cards }: { cards: VocabCard[] }) {
           Sau ›
         </button>
       </div>
-      <p className="mt-2 text-center text-xs text-ink-muted">Trên điện thoại có thể vuốt trái／phải để đổi thẻ</p>
+      <p className="mt-2 text-center text-xs text-ink-muted lg:hidden">Vuốt trái／phải để đổi thẻ</p>
+      <p className="mt-2 hidden text-center text-xs text-ink-muted lg:block">Phím ← → để đổi thẻ, phím cách để lật</p>
     </div>
   );
-}
-
-type QuizItem = { prompt: string; promptJa: boolean; ask: string; options: string[]; answer: number };
-
-function makeQuiz(cards: VocabCard[]): QuizItem[] {
-  const pick = shuffle(cards).slice(0, 10);
-  return pick.map((c, idx) => {
-    const kind = idx % 3; // 0: 単語→意味, 1: 意味→単語, 2: 単語→読み方
-    const others = shuffle(cards.filter((o) => o !== c)).slice(0, 3);
-    const field = (x: VocabCard) => (kind === 0 ? x.meaning : kind === 1 ? x.word : x.reading);
-    const opts = shuffle([c, ...others]);
-    return {
-      prompt: kind === 1 ? c.meaning : c.word,
-      promptJa: kind !== 1,
-      ask: kind === 0 ? "Nghĩa của từ này là gì?" : kind === 1 ? "Từ nào có nghĩa này?" : "Cách đọc của từ này là gì?",
-      options: opts.map(field),
-      answer: opts.indexOf(c),
-    };
-  });
 }
 
 function Quiz({ cards }: { cards: VocabCard[] }) {
@@ -145,7 +151,7 @@ function Quiz({ cards }: { cards: VocabCard[] }) {
   const q = items[i];
   const marks = useMemo(() => ["①", "②", "③", "④"], []);
 
-  if (cards.length < 4) return <p className="text-ink-muted">Cần ít nhất 4 từ để tạo bài kiểm tra.</p>;
+  if (cards.length < 4 || items.length === 0) return <p className="text-ink-muted">Cần ít nhất 4 từ khác nhau để tạo bài kiểm tra.</p>;
 
   if (done) {
     return (

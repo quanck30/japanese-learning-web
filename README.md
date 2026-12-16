@@ -24,7 +24,7 @@ Next.js 16（App Router）/ React 19 / TypeScript / Tailwind CSS v4 / Supabase /
 
 変更後は `npm run build` を通す（型チェックも走る）。
 
-DB には `exercises` / `grammar_pages` / `kanji_sets` / `vocab_decks` / `submissions` の5テーブルが必要。作成用の SQL はまだリポジトリに無い。
+DB には `exercises` / `grammar_pages` / `kanji_sets` / `vocab_decks` / `submissions` / `kanji_strokes`（筆順。KanjiVG 全字を登録済み）の6テーブルが必要。作成用の SQL はまだリポジトリに無い。
 
 ## 教材の登録
 
@@ -37,12 +37,10 @@ DB には `exercises` / `grammar_pages` / `kanji_sets` / `vocab_decks` / `submis
 - `src/app/` … 生徒側の各画面と管理画面（`admin/`）
 - `src/components/` … 解答画面、単語カード、漢字カード、筆順など
 - `src/lib/` … 型、DB の読み取り、認証、JSON の検証
-- `src/data/strokes.json` … 筆順データ（現在6字）
 
 ## 未実装
 
 - 聴解の音声アップロード
-- 全漢字の筆順データ
 
 ## クレジット
 

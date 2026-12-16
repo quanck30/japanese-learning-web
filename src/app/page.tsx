@@ -30,7 +30,7 @@ export default async function Home() {
         <NameBox />
       </div>
 
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] lg:gap-10">
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] lg:gap-10">
         <section>
           <h2 className="mb-3 font-semibold text-ink-2">Buổi học gần nhất</h2>
           {!latest && <Empty>Chưa có buổi học nào.</Empty>}

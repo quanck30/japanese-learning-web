@@ -40,6 +40,18 @@ export const getGrammar = (slug: string) => one<GrammarPage>("grammar_pages", sl
 export const getKanjiSet = (slug: string) => one<KanjiSet>("kanji_sets", slug);
 export const getDeck = (slug: string) => one<VocabDeck>("vocab_decks", slug);
 
+// 漢字 → 筆順（SVG パスの配列）。無い字は入らない。
+// 筆順が読めなくても漢字ページは見られるように、エラーは投げない
+export async function getStrokes(chars: string[]): Promise<Record<string, string[]>> {
+  await connection();
+  const { data, error } = await adminDb().from("kanji_strokes").select("char,strokes").in("char", [...new Set(chars)]);
+  if (error) {
+    console.error("kanji_strokes:", error.code, error.message);
+    return {};
+  }
+  return Object.fromEntries(data.map((r) => [r.char as string, r.strokes as string[]]));
+}
+
 // 授業ページに対応する宿題。homeworkSlug が無くても、宿題側の relatedSlug から見つける。
 // 公開中の宿題だけを返すので、リンク切れにならない
 export function homeworkOf(page: { slug: string; homeworkSlug?: string }, homework: Exercise[]) {
