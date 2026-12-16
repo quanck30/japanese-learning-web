@@ -1,0 +1,86 @@
+@import "tailwindcss";
+
+/* 藍（あい）を主役に、紙の白と墨の黒。朱は「済」の判子と採点だけに使う */
+@theme {
+  --color-paper: #fbfbf8;
+  --color-surface: #ffffff;
+  --color-ink: #1b2330;
+  --color-ink-2: #586273;
+  --color-rule: #e3e6eb;
+  --color-ai: #24507e;
+  --color-ai-deep: #183a5e;
+  --color-ai-soft: #eaf0f7;
+  --color-shu: #c8372d;
+  --color-shu-soft: #fbeceb;
+  --color-ok: #2f7a4f;
+  --color-ok-soft: #e7f3ec;
+  --color-ng: #b3261e;
+  --color-ng-soft: #fbeaea;
+  --color-kin: #9a6b1f;
+
+  /* 互換（旧クラス名） */
+  --color-bg: #fbfbf8;
+  --color-line: #e3e6eb;
+  --color-accent: #24507e;
+  --color-accent-soft: #eaf0f7;
+  --color-ink-muted: #586273;
+
+  --font-sans: "Be Vietnam Pro", "Zen Kaku Gothic New", "Noto Sans JP", "Noto Sans CJK JP", "Hiragino Sans", "Yu Gothic UI", system-ui, sans-serif;
+  --font-jp: "Zen Kaku Gothic New", "Noto Sans JP", "Noto Sans CJK JP", "Hiragino Sans", "Yu Gothic UI", sans-serif;
+  --font-maru: "Zen Kaku Gothic New", "Noto Sans CJK JP", "Hiragino Maru Gothic ProN", sans-serif;
+  --font-serif: "Zen Old Mincho", "Noto Serif JP", "Noto Serif CJK JP", "Hiragino Mincho ProN", "Yu Mincho", serif;
+}
+
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible { outline: 2px solid var(--color-ai); outline-offset: 2px; }
+
+/* 方眼（解答画面の背景にうっすら） */
+.hogan {
+  background-image:
+    linear-gradient(to right, rgb(36 80 126 / 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(36 80 126 / 0.05) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* 田字格：漢字カードのマス */
+.denjikaku {
+  background-image:
+    linear-gradient(to right, transparent calc(50% - 0.5px), rgb(200 55 45 / 0.22) calc(50% - 0.5px), rgb(200 55 45 / 0.22) calc(50% + 0.5px), transparent calc(50% + 0.5px)),
+    linear-gradient(to bottom, transparent calc(50% - 0.5px), rgb(200 55 45 / 0.22) calc(50% - 0.5px), rgb(200 55 45 / 0.22) calc(50% + 0.5px), transparent calc(50% + 0.5px));
+}
+
+/* 判子：押したときだけ動く */
+.hanko {
+  font-family: var(--font-serif);
+  color: var(--color-shu);
+  border: 2px solid var(--color-shu);
+  border-radius: 9999px;
+  display: inline-grid;
+  place-items: center;
+  font-weight: 700;
+  transform: rotate(-12deg);
+  mix-blend-mode: multiply;
+}
+.hanko-press { animation: press 420ms cubic-bezier(.2,.9,.3,1.2) both; }
+@keyframes press {
+  from { transform: rotate(-12deg) scale(1.8); opacity: 0; }
+  to { transform: rotate(-12deg) scale(1); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hanko-press { animation: none; }
+}
+
+/* フラッシュカード */
+.flip { perspective: 1200px; }
+.flip-inner { transition: transform 0.45s; transform-style: preserve-3d; position: relative; }
+.flip-inner.flipped { transform: rotateY(180deg); }
+.flip-face { backface-visibility: hidden; -webkit-backface-visibility: hidden; position: absolute; inset: 0; }
+.flip-back { transform: rotateY(180deg); }
+@media (prefers-reduced-motion: reduce) { .flip-inner { transition: none; } }
