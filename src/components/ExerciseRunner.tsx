@@ -49,12 +49,16 @@ export function ExerciseRunner({ ex }: { ex: PublicExercise }) {
     start(async () => {
       try {
         const r = await gradeExercise(ex.slug, name, answers);
+        if (!r.ok) {
+          setError(r.error);
+          return;
+        }
         setName(name);
         markDone(ex.slug, r.score, r.total);
         setResult(r);
         setTimeout(() => topRef.current?.scrollIntoView({ behavior: "smooth" }), 50);
-      } catch (e) {
-        setError(e instanceof Error ? e.message : "Không gửi được, hãy thử lại.");
+      } catch {
+        setError("Không gửi được, hãy kiểm tra mạng rồi bấm nộp lại.");
       }
     });
   };
@@ -98,6 +102,7 @@ export function ExerciseRunner({ ex }: { ex: PublicExercise }) {
           disabled={!!result}
           onChange={(e) => setNameValue(e.target.value)}
           placeholder="Nhập họ tên"
+          maxLength={60}
           className="w-full rounded-lg border border-rule bg-surface px-3 py-2.5 sm:max-w-xs"
         />
       </div>
@@ -182,7 +187,7 @@ export function ExerciseRunner({ ex }: { ex: PublicExercise }) {
                     </div>
                   )}
 
-                  {r?.explanation && <p className="mt-2 rounded-lg bg-bg px-3 py-2 text-sm">💡 {r.explanation}</p>}
+                  {r?.explanation && <p className="mt-2 rounded-lg bg-bg px-3 py-2 text-sm">💡 <Rich text={r.explanation} /></p>}
                 </div>
               );
             })}
@@ -193,7 +198,7 @@ export function ExerciseRunner({ ex }: { ex: PublicExercise }) {
           <section key={si} className="mb-8">
             <h2 className={`${box} mb-3 font-jp`} lang="ja">
               <span className="mr-2 rounded-md bg-ai px-2 py-0.5 text-sm font-bold text-white">{s.title}</span>
-              <span className="font-semibold">{s.instruction}</span>
+              <span className="font-semibold"><Rich text={s.instruction} /></span>
             </h2>
             {s.audio && (
               <div className={`${box} mb-3`}>

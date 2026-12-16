@@ -1,23 +1,27 @@
-import { Page, Title, ListRow, DateBlock } from "@/components/ui";
-import { grammarPages } from "@/lib/mock";
+import { Page, Title, ListRow, DateBlock, Empty } from "@/components/ui";
+import { listGrammar } from "@/lib/data";
 
-export default function GrammarList() {
-  const list = [...grammarPages].sort((a, b) => b.lessonDate.localeCompare(a.lessonDate));
+export default async function GrammarList() {
+  const list = await listGrammar();
   return (
     <Page>
       <Title sub="Ôn lại ngữ pháp đã học trên lớp, theo từng buổi.">Ngữ pháp</Title>
-      <div className="rounded-xl border border-rule bg-surface px-3 md:px-4">
-        {list.map((g) => (
-          <ListRow
-            key={g.slug}
-            href={`/grammar/${g.slug}`}
-            date={<DateBlock date={g.lessonDate} />}
-            title={g.title}
-            meta={<span lang="ja" className="font-jp">{g.patterns.map((p) => p.name).join("　")}</span>}
-            right={<span className="text-sm text-ink-2">{g.patterns.length} mẫu</span>}
-          />
-        ))}
-      </div>
+      {list.length === 0 ? (
+        <Empty>Chưa có bài ngữ pháp nào.</Empty>
+      ) : (
+        <div className="rounded-xl border border-rule bg-surface px-3 md:px-4">
+          {list.map((g) => (
+            <ListRow
+              key={g.slug}
+              href={`/grammar/${g.slug}`}
+              date={<DateBlock date={g.lessonDate} />}
+              title={g.title}
+              meta={<span lang="ja" className="font-jp">{g.patterns.map((p) => p.name).join("　")}</span>}
+              right={<span className="text-sm text-ink-2">{g.patterns.length} mẫu</span>}
+            />
+          ))}
+        </div>
+      )}
     </Page>
   );
 }

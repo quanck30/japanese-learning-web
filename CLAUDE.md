@@ -113,7 +113,11 @@ src/app/
   admin/                  管理画面（一覧・JSON取り込み・結果・ログイン）
 src/components/           ExerciseRunner, KanjiBoard, StrokeOrder, VocabStudy, Rich, Nav, ui …
 src/lib/types.ts          全データ型（正）
-src/lib/mock.ts           仮データ（Supabase 接続後に置き換える）
+src/lib/data.ts           生徒側のデータ読み取り（サーバー専用・公開中のみ）
+src/lib/supabase.ts       DB 接続（サーバー専用）
+src/lib/auth.ts           管理者のログイン状態。各ページ・各 Action で requireAdmin()
+src/lib/schema.ts         取り込む JSON の Zod 検証
+src/lib/mock.ts           サンプルデータ（画面では未使用）
 src/lib/student.ts        localStorage（nihongo:name / nihongo:done）
 src/data/strokes.json     筆順データ
 ```
@@ -163,7 +167,7 @@ src/data/strokes.json     筆順データ
 - [x] Supabase 接続・テーブル作成
 - [x] 管理者ログイン
 - [x] JSON 取り込み（Zod 検証・保存）
-- [ ] 提出の保存と結果一覧
+- [x] 提出の保存と結果一覧
 - [ ] 公開／非公開・削除
 - [ ] 聴解の音声アップロード
 - [ ] KanjiVG 全データ対応

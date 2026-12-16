@@ -1,13 +1,14 @@
 import Link from "next/link";
 import { Pill } from "@/components/ui";
 import { requireAdmin } from "@/lib/auth";
-import { fmtDate } from "@/lib/mock";
+import { fmtDate } from "@/lib/format";
 import { summarize, type Content } from "@/lib/schema";
 import { adminDb } from "@/lib/supabase";
 
 type DbRow = { slug: string; title: string; lesson_date: string | null; published: boolean; data: Content };
 
 const TABLES = ["exercises", "grammar_pages", "kanji_sets", "vocab_decks"];
+const PATH = { exercise: "/exercise", grammar: "/grammar", kanji: "/kanji", vocab: "/vocab" };
 const TYPES = ["BTVN", "BT Kanji", "Đề", "Ngữ pháp", "Kanji", "Từ vựng"];
 
 function typeLabel(c: Content) {
@@ -29,7 +30,7 @@ async function loadRows() {
   );
   return lists
     .flat()
-    .map((r) => ({ slug: r.slug, title: r.title, date: r.lesson_date ?? undefined, published: r.published, type: typeLabel(r.data), size: summarize(r.data) }))
+    .map((r) => ({ slug: r.slug, title: r.title, date: r.lesson_date ?? undefined, published: r.published, type: typeLabel(r.data), href: `${PATH[r.data.type]}/${r.slug}`, size: summarize(r.data) }))
     .sort((a, b) => (b.date ?? "").localeCompare(a.date ?? ""));
 }
 
@@ -74,6 +75,7 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
                 <th className="px-3 py-2">Buổi</th>
                 <th className="px-3 py-2">Quy mô</th>
                 <th className="px-3 py-2">Trạng thái</th>
+                <th className="px-3 py-2"></th>
               </tr>
             </thead>
             <tbody className="divide-y divide-line">
@@ -87,6 +89,7 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
                   <td className="px-3 py-2.5">{fmtDate(r.date) || "—"}</td>
                   <td className="px-3 py-2.5">{r.size}</td>
                   <td className="px-3 py-2.5"><Status on={r.published} /></td>
+                  <td className="px-3 py-2.5 text-right">{r.published && <Link href={r.href} className="font-semibold text-accent">Xem</Link>}</td>
                 </tr>
               ))}
             </tbody>
@@ -107,6 +110,7 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
               {r.date ? `Buổi ${fmtDate(r.date)} · ` : ""}
               {r.size}
             </p>
+            {r.published && <Link href={r.href} className="mt-2 inline-block text-sm font-semibold text-accent">Xem</Link>}
           </div>
         ))}
       </div>

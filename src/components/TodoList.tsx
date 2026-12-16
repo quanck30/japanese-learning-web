@@ -16,6 +16,8 @@ export function TodoList({ items }: { items: Item[] }) {
   const todo = items.filter((i) => !done[i.slug]);
   const finished = items.filter((i) => done[i.slug]);
 
+  if (items.length === 0) return <p className="text-ink-2">Chưa có bài tập nào.</p>;
+
   return (
     <div>
       {todo.length === 0 ? (

@@ -66,6 +66,10 @@ export function ListRow({ href, date, title, meta, right }: { href: string; date
   );
 }
 
+export function Empty({ children }: { children: ReactNode }) {
+  return <p className="rounded-xl border border-dashed border-rule bg-surface px-4 py-8 text-center text-ink-2">{children}</p>;
+}
+
 export function DateBlock({ date }: { date?: string }) {
   if (!date) return <div className="w-12 shrink-0" />;
   const [, m, d] = date.slice(0, 10).split("-");

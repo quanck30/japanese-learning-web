@@ -2,11 +2,12 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { Page } from "@/components/ui";
 import { ExerciseRunner, type PublicExercise } from "@/components/ExerciseRunner";
-import { getExercise, getGrammar, getKanjiSet, fmtDate } from "@/lib/mock";
+import { getExercise, getGrammar, getKanjiSet } from "@/lib/data";
+import { countQuestions, fmtDate } from "@/lib/format";
 
 export default async function ExercisePage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const ex = getExercise(slug);
+  const ex = await getExercise(slug);
   if (!ex) notFound();
 
   // 正解と解説はブラウザに渡さない
@@ -25,14 +26,14 @@ export default async function ExercisePage({ params }: { params: Promise<{ slug:
   };
 
   const related = ex.relatedSlug
-    ? getGrammar(ex.relatedSlug)
+    ? (await getGrammar(ex.relatedSlug))
       ? { href: `/grammar/${ex.relatedSlug}`, label: "Xem lại ngữ pháp" }
-      : getKanjiSet(ex.relatedSlug)
+      : (await getKanjiSet(ex.relatedSlug))
         ? { href: `/kanji/${ex.relatedSlug}`, label: "Xem lại Kanji" }
         : null
     : null;
 
-  const count = ex.sections.reduce((n, s) => n + s.questions.length, 0);
+  const count = countQuestions(ex);
   const label = ex.kind === "homework" ? (ex.category === "kanji" ? "Bài tập Kanji" : "Bài tập về nhà") : "Đề";
 
   return (

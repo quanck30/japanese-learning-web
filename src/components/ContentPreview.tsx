@@ -56,7 +56,7 @@ function Body({ c }: { c: Exercise | GrammarPage | KanjiSet | VocabDeck }) {
     case "grammar":
       return c.patterns.map((p, i) => (
         <div key={i} className="mb-5 last:mb-0">
-          <h2 className="font-bold">{i + 1}. <Rich text={p.name} /></h2>
+          <h2 className="font-bold">{i + 1}. {p.name}</h2>
           <p><Rich text={p.meaning} /></p>
           <p className="text-sm text-ink-muted"><Rich text={p.form} /></p>
           <ul className="mt-1 list-disc pl-5">

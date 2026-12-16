@@ -2,7 +2,8 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { Page, Title, Button } from "@/components/ui";
 import { Rich } from "@/components/Rich";
-import { getGrammar, fmtDate } from "@/lib/mock";
+import { getGrammar, homeworkOf, listHomework } from "@/lib/data";
+import { fmtDate } from "@/lib/format";
 import type { GrammarPattern } from "@/lib/types";
 
 const anchor = (i: number) => `mau-${i + 1}`;
@@ -18,7 +19,7 @@ function PatternCard({ p, id }: { p: GrammarPattern; id: string }) {
       </p>
       <p className="mt-4 rounded-lg bg-ai-soft px-4 py-2.5 font-jp text-[0.95rem]" lang="ja">
         <span className="mr-2 font-bold text-ai">接続</span>
-        {p.form}
+        <Rich text={p.form} />
       </p>
       <ul className="mt-5 flex flex-col gap-4">
         {p.examples.map((ex, i) => (
@@ -26,7 +27,7 @@ function PatternCard({ p, id }: { p: GrammarPattern; id: string }) {
             <p className="font-serif text-[1.15rem] leading-loose" lang="ja">
               <Rich text={ex.ja} />
             </p>
-            <p className="text-ink-2">{ex.vi}</p>
+            <p className="text-ink-2"><Rich text={ex.vi} /></p>
           </li>
         ))}
       </ul>
@@ -42,8 +43,9 @@ function PatternCard({ p, id }: { p: GrammarPattern; id: string }) {
 
 export default async function GrammarPageView({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const g = getGrammar(slug);
+  const g = await getGrammar(slug);
   if (!g) notFound();
+  const hw = homeworkOf(g, await listHomework());
 
   // group が同じ文型は横並び（狭い画面では縦）
   const blocks: { p: GrammarPattern; i: number }[][] = [];
@@ -55,7 +57,7 @@ export default async function GrammarPageView({ params }: { params: Promise<{ sl
 
   return (
     <Page wide>
-      <Title eyebrow={<Link href="/grammar">Ngữ pháp</Link>} sub={`Buổi ${fmtDate(g.lessonDate)} — ${g.intro ?? ""}`}>
+      <Title eyebrow={<Link href="/grammar">Ngữ pháp</Link>} sub={[`Buổi ${fmtDate(g.lessonDate)}`, g.intro].filter(Boolean).join(" — ")}>
         <span lang="ja">{g.title}</span>
       </Title>
 
@@ -72,8 +74,8 @@ export default async function GrammarPageView({ params }: { params: Promise<{ sl
               </li>
             ))}
           </ul>
-          {g.homeworkSlug && (
-            <Link href={`/exercise/${g.homeworkSlug}`} className="mt-6 block rounded-lg bg-ai px-3 py-2.5 text-center text-sm font-semibold text-white hover:bg-ai-deep">
+          {hw && (
+            <Link href={`/exercise/${hw}`} className="mt-6 block rounded-lg bg-ai px-3 py-2.5 text-center text-sm font-semibold text-white hover:bg-ai-deep">
               Làm bài tập về nhà
             </Link>
           )}
@@ -91,10 +93,10 @@ export default async function GrammarPageView({ params }: { params: Promise<{ sl
               <PatternCard key={bi} p={b[0].p} id={anchor(b[0].i)} />
             ),
           )}
-          {g.homeworkSlug && (
+          {hw && (
             <div className="mt-3 flex flex-col items-center gap-3 rounded-xl bg-ai-soft p-5 text-center sm:flex-row sm:justify-between sm:text-left">
               <p className="font-semibold text-ai-deep">Ôn xong rồi thì làm bài tập về nhà của buổi này.</p>
-              <Button href={`/exercise/${g.homeworkSlug}`}>Làm bài tập về nhà</Button>
+              <Button href={`/exercise/${hw}`}>Làm bài tập về nhà</Button>
             </div>
           )}
         </div>
