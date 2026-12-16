@@ -5,6 +5,11 @@ import { ExerciseRunner, type PublicExercise } from "@/components/ExerciseRunner
 import { getExercise, getGrammar, getKanjiSet } from "@/lib/data";
 import { countQuestions, fmtDate } from "@/lib/format";
 
+// 作り置きの期限（秒）。管理画面を通さず DB を直接変えたときも、これで反映される
+export const revalidate = 300;
+// ビルド時には作らず、最初に開かれたときに作って置いておく
+export const generateStaticParams = () => [];
+
 export default async function ExercisePage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const ex = await getExercise(slug);

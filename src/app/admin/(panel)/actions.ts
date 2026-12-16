@@ -19,7 +19,7 @@ export async function setPublished(type: ContentType, slug: string, published: b
   if (!valid(type, slug) || typeof published !== "boolean") return BAD;
   const { data, error } = await adminDb().from(CONTENT_TABLE[type]).update({ published }).eq("slug", slug).select("slug");
   if (error) return dbError(error);
-  revalidatePath("/admin");
+  revalidatePath("/", "layout"); // 生徒側の作り置きも含めて全部作り直す
   return data.length ? { ok: true } : { ok: false, error: GONE };
 }
 
@@ -43,7 +43,7 @@ export async function deleteContent(type: ContentType, slug: string, confirmedSu
   }
   const { data, error } = await adminDb().from(CONTENT_TABLE[type]).delete().eq("slug", slug).select("slug");
   if (error) return dbError(error);
-  revalidatePath("/admin");
+  revalidatePath("/", "layout"); // 生徒側の作り置きも含めて全部作り直す
   return data.length ? { ok: true } : { ok: false, error: GONE };
 }
 

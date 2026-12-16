@@ -7,8 +7,15 @@ import type { Exercise, GrammarPage, KanjiSet, VocabDeck } from "./types";
 // 生徒側のデータ読み取り。公開中のものだけを返す。
 // 注意：Exercise には正解が入っている。クライアントコンポーネントにそのまま渡さないこと。
 
+// 生徒側のページは作り置きして速く出す（各 page.tsx の revalidate）。
+// 管理画面で保存・公開切り替え・削除をすると、revalidatePath ですぐ作り直す。
+// CI のように DB の設定が無いビルドでは、作り置きせずアクセス時に読む
+async function needDb() {
+  if (!process.env.SUPABASE_SECRET_KEY) await connection();
+}
+
 async function list<T>(table: string): Promise<T[]> {
-  await connection(); // ビルド時に固定せず、毎回 DB を読む
+  await needDb();
   const { data, error } = await adminDb()
     .from(table)
     .select("data")
@@ -20,7 +27,7 @@ async function list<T>(table: string): Promise<T[]> {
 }
 
 async function one<T>(table: string, slug: string): Promise<T | null> {
-  await connection();
+  await needDb();
   const { data, error } = await adminDb().from(table).select("data").eq("slug", slug).eq("published", true).maybeSingle();
   if (error) throw new Error(`${table}: ${error.message}`);
   return data ? (data.data as T) : null;
@@ -43,7 +50,7 @@ export const getDeck = (slug: string) => one<VocabDeck>("vocab_decks", slug);
 // 漢字 → 筆順（SVG パスの配列）。無い字は入らない。
 // 筆順が読めなくても漢字ページは見られるように、エラーは投げない
 export async function getStrokes(chars: string[]): Promise<Record<string, string[]>> {
-  await connection();
+  await needDb();
   const { data, error } = await adminDb().from("kanji_strokes").select("char,strokes").in("char", [...new Set(chars)]);
   if (error) {
     console.error("kanji_strokes:", error.code, error.message);

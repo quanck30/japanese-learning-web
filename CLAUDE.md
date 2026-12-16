@@ -97,7 +97,7 @@
 - Tailwind CSS v4（`globals.css` の `@theme` でトークン定義）
 - Supabase（supabase-js）：DB・管理者認証・音声ファイル（Storage）
 - Zod：JSON の検証
-- Vercel にデプロイ
+- Vercel にデプロイ（サーバーの場所は Vercel の設定で東京。Supabase も東京 ap-northeast-1）
 - フォント：`@fontsource` でセルフホスト（Be Vietnam Pro / Zen Kaku Gothic New / Zen Old Mincho）。Google Fonts の `<link>` は使わない。
 
 ```bash
@@ -164,6 +164,7 @@ src/lib/vocabRound.ts     単語カードの進み具合（nihongo:vocab:<slug>�
 
 - **正解をクライアントに送らない。** ページで answer / accept を取り除いて渡し、採点はサーバー側で行う。
 - Supabase は RLS 有効。書き込みと正解の読み取りはサーバー側（service role）のみ。service role key をクライアントに出さない。
+- **生徒側のページは作り置き**（`revalidate = 300`）。内容を変える管理側の Action では、必ず `revalidatePath("/", "layout")` を呼ぶ。生徒側のページで `cookies()` などを使うと作り置きが効かなくなり、ページ移動が遅くなる。
 - 動的ルートの `params` は Promise（`const { slug } = await params`）。
 - `Rich.tsx` の正規表現は呼び出しごとに `new RegExp`（グローバル正規表現の lastIndex 共有で無限ループした前例あり）。
 

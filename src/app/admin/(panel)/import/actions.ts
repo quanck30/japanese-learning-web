@@ -34,7 +34,7 @@ export async function saveContent(raw: string): Promise<SaveResult> {
   };
   const { error } = await adminDb().from(CONTENT_TABLE[c.type]).upsert(row, { onConflict: "slug" });
   if (error) return dbError(error);
-  revalidatePath("/admin");
+  revalidatePath("/", "layout"); // 生徒側の作り置きも含めて全部作り直す
   return { ok: true };
 }
 

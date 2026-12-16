@@ -5,6 +5,9 @@ import { Page, Tag, DateBlock, ListRow, Panel, Empty } from "@/components/ui";
 import { homeworkOf, listGrammar, listHomework, listKanji, listTests, listVocab } from "@/lib/data";
 import { fmtDate } from "@/lib/format";
 
+// 作り置きの期限（秒）。管理画面を通さず DB を直接変えたときも、これで反映される
+export const revalidate = 300;
+
 export default async function Home() {
   const [grammarPages, kanjiSets, hwList, tests, vocabDecks] = await Promise.all([listGrammar(), listKanji(), listHomework(), listTests(), listVocab()]);
 

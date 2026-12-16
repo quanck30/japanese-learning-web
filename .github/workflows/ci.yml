@@ -26,5 +26,5 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      # 型チェックも走る。DB はビルド時に読まないので、環境変数（秘密キー）は不要
+      # 型チェックも走る。環境変数が無いときは DB を読まないので、秘密キーは不要
       - run: npm run build

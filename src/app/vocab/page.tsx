@@ -2,6 +2,9 @@ import Link from "next/link";
 import { Page, Title, Empty } from "@/components/ui";
 import { listVocab } from "@/lib/data";
 
+// 作り置きの期限（秒）。管理画面を通さず DB を直接変えたときも、これで反映される
+export const revalidate = 300;
+
 export default async function VocabList() {
   const list = await listVocab();
   return (

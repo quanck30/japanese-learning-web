@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
+import Link, { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { getName } from "@/lib/student";
@@ -73,6 +73,20 @@ export function Sidebar() {
   );
 }
 
+// 回線が遅いときも、押したことがすぐ分かるように印を出す（Link の中でだけ使える）
+function TabGlyph({ glyph, on }: { glyph: string; on: boolean }) {
+  const { pending } = useLinkStatus();
+  return (
+    <span
+      className={`grid size-9 place-items-center rounded-lg font-maru text-base font-bold ${
+        on ? "bg-ai text-white" : pending ? "bg-ai/60 text-white motion-safe:animate-pulse" : "text-ink-2"
+      }`}
+    >
+      {glyph}
+    </span>
+  );
+}
+
 export function MobileBar() {
   const path = usePathname();
   const name = useStudentName();
@@ -98,13 +112,7 @@ export function MobileBar() {
                 aria-current={on ? "page" : undefined}
                 className={`flex min-h-16 touch-manipulation flex-col items-center justify-center gap-0.5 text-[11px] active:bg-ai-soft ${on ? "font-semibold text-ai-deep" : "text-ink-2"}`}
               >
-                <span
-                  className={`grid size-9 place-items-center rounded-lg font-maru text-base font-bold ${
-                    on ? "bg-ai text-white" : "text-ink-2"
-                  }`}
-                >
-                  {it.glyph}
-                </span>
+                <TabGlyph glyph={it.glyph} on={on} />
                 {it.short ?? it.label}
               </Link>
             );

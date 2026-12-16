@@ -5,6 +5,11 @@ import { KanjiBoard } from "@/components/KanjiBoard";
 import { getKanjiSet, getStrokes, homeworkOf, listHomework } from "@/lib/data";
 import { fmtDate } from "@/lib/format";
 
+// 作り置きの期限（秒）。管理画面を通さず DB を直接変えたときも、これで反映される
+export const revalidate = 300;
+// ビルド時には作らず、最初に開かれたときに作って置いておく
+export const generateStaticParams = () => [];
+
 export default async function KanjiSetPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const set = await getKanjiSet(slug);

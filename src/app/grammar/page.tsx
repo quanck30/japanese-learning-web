@@ -1,6 +1,9 @@
 import { Page, Title, ListRow, DateBlock, Empty } from "@/components/ui";
 import { listGrammar } from "@/lib/data";
 
+// 作り置きの期限（秒）。管理画面を通さず DB を直接変えたときも、これで反映される
+export const revalidate = 300;
+
 export default async function GrammarList() {
   const list = await listGrammar();
   return (

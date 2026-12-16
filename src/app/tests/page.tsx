@@ -3,6 +3,9 @@ import { DoneBadge } from "@/components/DoneBadge";
 import { listTests } from "@/lib/data";
 import { countQuestions } from "@/lib/format";
 
+// 作り置きの期限（秒）。管理画面を通さず DB を直接変えたときも、これで反映される
+export const revalidate = 300;
+
 export default async function TestList() {
   const list = await listTests();
   return (

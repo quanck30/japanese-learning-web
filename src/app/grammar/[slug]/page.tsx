@@ -41,6 +41,11 @@ function PatternCard({ p, id }: { p: GrammarPattern; id: string }) {
   );
 }
 
+// 作り置きの期限（秒）。管理画面を通さず DB を直接変えたときも、これで反映される
+export const revalidate = 300;
+// ビルド時には作らず、最初に開かれたときに作って置いておく
+export const generateStaticParams = () => [];
+
 export default async function GrammarPageView({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const g = await getGrammar(slug);
