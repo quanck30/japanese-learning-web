@@ -38,6 +38,12 @@ DB には `exercises` / `grammar_pages` / `kanji_sets` / `vocab_decks` / `submis
 - `src/components/` … 解答画面、単語カード、漢字カード、筆順など
 - `src/lib/` … 型、DB の読み取り、認証、JSON の検証
 
+## CI / デプロイ
+
+- CI：`.github/workflows/ci.yml`。main への push と PR で `npm run build`（型チェック込み）を確認する
+- デプロイ：Vercel の GitHub 連携。main に push すると本番に、PR はプレビューに自動で反映される。ビルドに失敗した版は本番に出ない
+- 環境変数は Vercel の Settings → Environment Variables に登録する。GitHub には置かない
+
 ## 未実装
 
 - 聴解の音声アップロード
