@@ -95,7 +95,7 @@ export function KanjiBoard({ kanji, strokes }: { kanji: KanjiCard[]; strokes: Re
           <div
             role="dialog"
             aria-label={`Chữ ${k.char}`}
-            className="max-h-[92vh] w-full overflow-y-auto rounded-t-2xl bg-surface p-5 pb-8"
+            className="max-h-[92vh] w-full overflow-y-auto rounded-t-2xl bg-surface p-5 pb-[calc(2rem+env(safe-area-inset-bottom))]"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="mb-3 flex justify-end">

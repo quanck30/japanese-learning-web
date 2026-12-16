@@ -16,7 +16,7 @@ export const metadata: Metadata = {
   description: "Bài tập, ngữ pháp, Kanji và từ vựng cho lớp tiếng Nhật",
 };
 
-export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#24507e" };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#24507e" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -25,7 +25,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="min-h-screen">
         <div className="md:flex">
           <Sidebar />
-          <div className="min-w-0 flex-1 overflow-x-clip pb-24 md:pb-0">
+          <div className="min-w-0 flex-1 overflow-x-clip pb-[calc(7rem+env(safe-area-inset-bottom))] md:pb-0">
             <MobileBar />
             {children}
           </div>

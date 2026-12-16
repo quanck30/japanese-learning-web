@@ -17,7 +17,7 @@ export function Flashcards({ slug, title, cards }: { slug: string; title: string
   // カードを替えるたびに増やし、めくりの動きを省いて表から出す（戻る途中で次の意味が見えないように）
   const [turn, setTurn] = useState(0);
   const [enter, setEnter] = useState(""); // 次に出るカードの動き（globals.css のクラス名）
-  const drag = useRef<{ x: number; y: number; time: number; on: boolean } | null>(null);
+  const drag = useRef<{ x: number; y: number; time: number; on: boolean; scrollY: number | null } | null>(null);
   const dragged = useRef(false); // 直前の操作がドラッグなら、その後の click でめくらない
   const ghosts = useRef<HTMLDivElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
@@ -102,7 +102,7 @@ export function Flashcards({ slug, title, cards }: { slug: string; title: string
 
   const onPointerDown = (e: React.PointerEvent) => {
     dragged.current = false;
-    if (e.isPrimary && e.button === 0) drag.current = { x: e.clientX, y: e.clientY, time: e.timeStamp, on: false };
+    if (e.isPrimary && e.button === 0) drag.current = { x: e.clientX, y: e.clientY, time: e.timeStamp, on: false, scrollY: null };
   };
   const onPointerMove = (e: React.PointerEvent<HTMLElement>) => {
     const d = drag.current;
@@ -111,11 +111,18 @@ export function Flashcards({ slug, title, cards }: { slug: string; title: string
     const dy = e.clientY - d.y;
     if (!d.on) {
       if (Math.hypot(dx, dy) < 8) return;
-      if (Math.abs(dy) > Math.abs(dx)) {
-        drag.current = null; // 縦の動きはスクロール
+      dragged.current = true;
+      // 親指の動きは斜めや弧になりやすいので、出だしが縦でも、横に動いた時点でスワイプにする
+      const sideways = Math.abs(dx) > Math.abs(dy) || (Math.abs(dx) > 24 && Math.abs(dx) > Math.abs(dy) * 0.6);
+      if (!sideways) {
+        // ほぼ縦の動き：ブラウザに任せるとスワイプが打ち切られるので、ここでページを動かす
+        if (e.pointerType !== "mouse") {
+          d.scrollY ??= window.scrollY + dy;
+          window.scrollTo(0, d.scrollY - dy);
+        }
         return;
       }
-      d.on = dragged.current = true;
+      d.on = true;
       e.currentTarget.setPointerCapture(e.pointerId);
     }
     place(dx);
@@ -203,8 +210,8 @@ export function Flashcards({ slug, title, cards }: { slug: string; title: string
         {(reviewing || round.pos < round.queue.length - 1) && <div className="absolute inset-0 scale-[0.94] rounded-2xl bg-ai/50" aria-hidden />}
         <div
           ref={cardRef}
-          // 横スワイプをブラウザの「戻る」に取られないようにする（縦スクロールと拡大は残す）
-          className="flip relative touch-pan-y touch-pinch-zoom select-none"
+          // 指の動きはすべてこちらで受ける（pan-y を許すと、少し斜めのスワイプがスクロールに取られて消える）。拡大だけ残す
+          className="flip relative touch-pinch-zoom select-none"
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
           onPointerUp={onPointerUp}

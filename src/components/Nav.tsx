@@ -85,7 +85,8 @@ export function MobileBar() {
         </Link>
         {name && <span className="max-w-[45%] truncate text-sm text-ink-2">{name}</span>}
       </header>
-      <nav className="fixed inset-x-0 bottom-0 z-20 border-t border-rule bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
+      {/* 画面の下端はスマホ本体のジェスチャーと重なって押しにくいので、ボタンを少し上げる */}
+      <nav className="fixed inset-x-0 bottom-0 z-20 border-t border-rule bg-surface/95 pb-[calc(0.875rem+env(safe-area-inset-bottom))] backdrop-blur md:hidden">
         <div className="grid grid-cols-6">
           {items.map((it) => {
             const on = active(path, it.href);
@@ -94,10 +95,10 @@ export function MobileBar() {
                 key={it.href}
                 href={it.href}
                 aria-current={on ? "page" : undefined}
-                className={`flex flex-col items-center gap-0.5 py-2 text-[10.5px] ${on ? "font-semibold text-ai-deep" : "text-ink-2"}`}
+                className={`flex min-h-16 touch-manipulation flex-col items-center justify-center gap-0.5 text-[11px] active:bg-ai-soft ${on ? "font-semibold text-ai-deep" : "text-ink-2"}`}
               >
                 <span
-                  className={`grid size-7 place-items-center rounded-md font-maru text-[13px] font-bold ${
+                  className={`grid size-9 place-items-center rounded-lg font-maru text-base font-bold ${
                     on ? "bg-ai text-white" : "text-ink-2"
                   }`}
                 >
