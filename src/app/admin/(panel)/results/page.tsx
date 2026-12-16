@@ -1,11 +1,13 @@
 import { submissions, exercises } from "@/lib/mock";
+import { requireAdmin } from "@/lib/auth";
 
 const fmt = (iso: string) => {
   const d = new Date(iso);
   return d.toLocaleString("vi-VN", { timeZone: "Asia/Tokyo", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
 };
 
-export default function Results() {
+export default async function Results() {
+  await requireAdmin();
   const title = (slug: string) => exercises.find((e) => e.slug === slug)?.title ?? slug;
   return (
     <div>
