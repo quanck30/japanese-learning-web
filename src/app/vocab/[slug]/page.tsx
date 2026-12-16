@@ -12,7 +12,7 @@ export default async function DeckPage({ params }: { params: Promise<{ slug: str
       <Title eyebrow={["Từ vựng", deck.level].filter(Boolean).join(" · ")} sub={`${deck.cards.length} từ`}>
         {deck.title}
       </Title>
-      <VocabStudy cards={deck.cards} />
+      <VocabStudy slug={deck.slug} title={deck.title} cards={deck.cards} />
     </Page>
   );
 }

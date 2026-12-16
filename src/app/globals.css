@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* 藍（あい）を主役に、紙の白と墨の黒。朱は「済」の判子と採点だけに使う */
+/* 藍（あい）を主役に、紙の白と墨の黒。朱は「済」の判子と採点、単語カードの「まだ」に使う */
 @theme {
   --color-paper: #fbfbf8;
   --color-surface: #ffffff;
@@ -79,8 +79,9 @@ body {
 
 /* フラッシュカード */
 .flip { perspective: 1200px; }
-.flip-inner { transition: transform 0.45s; transform-style: preserve-3d; position: relative; }
+/* 表と裏を同じマスに重ねる。長い例文でも、高い方に合わせてカードが伸びる */
+.flip-inner { transition: transform 0.4s; transform-style: preserve-3d; display: grid; grid-template-columns: minmax(0, 1fr); }
 .flip-inner.flipped { transform: rotateY(180deg); }
-.flip-face { backface-visibility: hidden; -webkit-backface-visibility: hidden; position: absolute; inset: 0; }
+.flip-face { backface-visibility: hidden; -webkit-backface-visibility: hidden; grid-area: 1 / 1; }
 .flip-back { transform: rotateY(180deg); }
 @media (prefers-reduced-motion: reduce) { .flip-inner { transition: none; } }

@@ -48,7 +48,10 @@
 
 #### 4. 単語（Từ vựng）— フラッシュカード
 - 単語帳（デッキ）一覧。
-- **カードをめくる学習**：表＝単語（漢字＋ふりがな）、裏＝意味。前後移動、シャッフル、進捗表示、スマホはスワイプで移動。
+- **カードをめくる学習**：表＝単語だけ、裏＝単語・読み・意味・例文（例文中の単語は朱色）。前のカードの見返し、シャッフル、進捗表示。
+  - **自己評価**：裏で「Chưa nhớ（まだ）／Nhớ rồi（覚えた）」を選ぶ。「まだ」のカードは束の最後に戻り、全部「覚えた」になったら終わり。スマホは裏で左スワイプ＝まだ、右＝覚えた。
+  - 終了画面：1回目で覚えた数／全体のハンコと、「まだ」にした単語の一覧。その単語だけの復習ができる。
+  - 進み具合は localStorage（`nihongo:vocab:<slug>`）に保存し、続きから再開する。サーバーには保存しない。単語帳の単語が変わったら最初から。
 - **単語クイズ**：デッキから出題（意味を選ぶ／単語を選ぶ／読みを選ぶ など）。結果は保存しない。
 
 #### 5. 漢字（Kanji）
@@ -84,7 +87,7 @@
   - 「Kiểm tra（チェック）」で Zod 検証し、エラーは分かりやすく表示。プレビューも出す。
   - 「Lưu（保存）」で DB に保存。同じ slug なら上書き。
 - 一覧：種類・授業日・公開状態。公開／非公開の切り替え、削除。
-- 結果一覧：全提出を表示（問題で絞り込み）。
+- 結果一覧：全提出を表示（問題で絞り込み）。名前を押すと詳細（各問の回答・正誤・正解）。
 
 ---
 
@@ -114,7 +117,7 @@ src/app/
   kanji/ kanji/[slug]     漢字セット
   vocab/ vocab/[slug]     単語帳
   admin/                  管理画面（一覧・JSON取り込み・結果・ログイン）
-src/components/           ExerciseRunner, KanjiBoard, StrokeOrder, VocabStudy, Rich, Nav, ui …
+src/components/           ExerciseRunner, KanjiBoard, StrokeOrder, VocabStudy, Flashcards, Rich, Nav, ui …
 src/lib/types.ts          全データ型（正）
 src/lib/data.ts           生徒側のデータ読み取り（サーバー専用・公開中のみ）
 src/lib/supabase.ts       DB 接続（サーバー専用）
@@ -122,6 +125,7 @@ src/lib/auth.ts           管理者のログイン状態。各ページ・各 Ac
 src/lib/schema.ts         取り込む JSON の Zod 検証
 src/lib/mock.ts           サンプルデータ（画面では未使用）
 src/lib/student.ts        localStorage（nihongo:name / nihongo:done）
+src/lib/vocabRound.ts     単語カードの進み具合（nihongo:vocab:<slug>）
 ```
 
 ## データ（JSON）
@@ -157,7 +161,7 @@ src/lib/student.ts        localStorage（nihongo:name / nihongo:done）
 ## デザイン
 
 - 主色は藍（#24507e）、紙のような白背景（#fbfbf8）。
-- 朱色は「済」のハンコと点数の赤ペン円だけに使う。
+- 朱色は「済」のハンコ・点数の赤ペン円と、単語カード（「まだ」の印・例文中の単語）だけに使う。
 - 漢字は田字格のマスで表示。
 - PC：左サイドバー＋2カラム。スマホ：上部バー＋下部ナビ（家・宿・文・漢・語・試の6項目）。
 - `prefers-reduced-motion` を尊重。変更後は 1440px と 390px の両方で確認する。
