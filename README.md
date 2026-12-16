@@ -1,24 +1,49 @@
 # 日本語クラス（nihongo-web）
 
-画面（UI）だけの版。データは `src/lib/mock.ts` の仮データで、Supabase にはまだ接続していない。
+ベトナム人学習者向けの日本語クラスの学習サイト。生徒は宿題・文法・模試・単語・漢字を学び、先生は管理画面から教材を登録する。
+
+仕様の詳細は [CLAUDE.md](CLAUDE.md) を参照。
+
+## 技術
+
+Next.js 16（App Router）/ React 19 / TypeScript / Tailwind CSS v4 / Supabase / Zod
 
 ## 動かし方
 
-```bash
-npm install
-npm run dev
-```
+1. `npm install`
+2. ルートに `.env.local` を作る（コミットしない）
 
-ブラウザで http://localhost:3000 を開く。管理画面は http://localhost:3000/admin 。
+   | 変数 | 内容 |
+   |---|---|
+   | `NEXT_PUBLIC_SUPABASE_URL` | Supabase プロジェクトの URL |
+   | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | 公開キー（管理者のパスワード確認用） |
+   | `SUPABASE_SECRET_KEY` | 秘密キー。サーバー専用。クライアントに出さない |
+   | `ADMIN_EMAIL` | 管理者のメール。Supabase Auth に同じメールのユーザーが必要 |
+
+3. `npm run dev` → http://localhost:3000 （管理画面は `/admin`）
+
+変更後は `npm run build` を通す（型チェックも走る）。
+
+DB には `exercises` / `grammar_pages` / `kanji_sets` / `vocab_decks` / `submissions` の5テーブルが必要。作成用の SQL はまだリポジトリに無い。
+
+## 教材の登録
+
+1. 教材の JSON を用意する（型は `src/lib/types.ts`、検証は `src/lib/schema.ts`）
+2. `/admin/import` に貼り付け、「Kiểm tra」で確認して「Lưu」で保存する。同じ slug は上書き
+3. 生徒に見えるのは `published` が true のものだけ。新規は公開状態で保存され、管理画面の一覧で切り替える。宿題・模試を削除すると、その提出結果も消える
 
 ## 構成
 
-- `src/app/` … 各画面（トップ・宿題・文法・漢字・単語・問題・解答画面・管理画面）
-- `src/components/` … 部品（解答画面、フラッシュカード、漢字カード、筆順など）
-- `src/lib/types.ts` … JSON の型（設計書と同じ）
-- `src/lib/mock.ts` … 仮データ
-- `src/data/strokes.json` … 筆順データ（KanjiVG © Ulrich Apel, CC BY-SA 3.0 から6字分だけ抽出）
+- `src/app/` … 生徒側の各画面と管理画面（`admin/`）
+- `src/components/` … 解答画面、単語カード、漢字カード、筆順など
+- `src/lib/` … 型、DB の読み取り、認証、JSON の検証
+- `src/data/strokes.json` … 筆順データ（現在6字）
 
-## 次にやること
+## 未実装
 
-Supabase 接続、管理者ログイン、JSON の保存（Zod 検証）、提出の保存、全漢字の筆順データ。
+- 聴解の音声アップロード
+- 全漢字の筆順データ
+
+## クレジット
+
+筆順データ：KanjiVG © Ulrich Apel（CC BY-SA 3.0）

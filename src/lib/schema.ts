@@ -139,6 +139,10 @@ const content = z.discriminatedUnion("type", [exercise, grammar, kanji, vocab], 
 export type Content = Exercise | GrammarPage | KanjiSet | VocabDeck;
 export type Parsed = { ok: true; content: Content } | { ok: false; errors: string[] };
 
+// 種類ごとの保存先テーブル
+export const CONTENT_TABLE = { exercise: "exercises", grammar: "grammar_pages", kanji: "kanji_sets", vocab: "vocab_decks" } as const;
+export type ContentType = keyof typeof CONTENT_TABLE;
+
 // CLAUDE.md の表記（lesson_date など）でも受け付ける
 const ALIAS: Record<string, string> = { lesson_date: "lessonDate", related_slug: "relatedSlug", homework_slug: "homeworkSlug" };
 

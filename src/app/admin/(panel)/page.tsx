@@ -2,12 +2,12 @@ import Link from "next/link";
 import { Pill } from "@/components/ui";
 import { requireAdmin } from "@/lib/auth";
 import { fmtDate } from "@/lib/format";
-import { summarize, type Content } from "@/lib/schema";
+import { CONTENT_TABLE, summarize, type Content } from "@/lib/schema";
 import { adminDb } from "@/lib/supabase";
+import { RowActions } from "./RowActions";
 
 type DbRow = { slug: string; title: string; lesson_date: string | null; published: boolean; data: Content };
 
-const TABLES = ["exercises", "grammar_pages", "kanji_sets", "vocab_decks"];
 const PATH = { exercise: "/exercise", grammar: "/grammar", kanji: "/kanji", vocab: "/vocab" };
 const TYPES = ["BTVN", "BT Kanji", "Đề", "Ngữ pháp", "Kanji", "Từ vựng"];
 
@@ -22,7 +22,7 @@ function typeLabel(c: Content) {
 async function loadRows() {
   const db = adminDb();
   const lists = await Promise.all(
-    TABLES.map(async (t) => {
+    Object.values(CONTENT_TABLE).map(async (t) => {
       const { data, error } = await db.from(t).select("slug,title,lesson_date,published,data");
       if (error) throw new Error(`${t}: ${error.message}`);
       return data as DbRow[];
@@ -30,7 +30,7 @@ async function loadRows() {
   );
   return lists
     .flat()
-    .map((r) => ({ slug: r.slug, title: r.title, date: r.lesson_date ?? undefined, published: r.published, type: typeLabel(r.data), href: `${PATH[r.data.type]}/${r.slug}`, size: summarize(r.data) }))
+    .map((r) => ({ slug: r.slug, title: r.title, date: r.lesson_date ?? undefined, published: r.published, contentType: r.data.type, type: typeLabel(r.data), href: `${PATH[r.data.type]}/${r.slug}`, size: summarize(r.data) }))
     .sort((a, b) => (b.date ?? "").localeCompare(a.date ?? ""));
 }
 
@@ -64,7 +64,7 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
         <p className="rounded-xl border border-line bg-paper p-6 text-center text-ink-muted">Chưa có nội dung nào. Bấm “Thêm bằng JSON” để bắt đầu.</p>
       )}
 
-      {/* PC：表（公開切り替え・削除は次の段階で追加） */}
+      {/* PC：表 */}
       {rows.length > 0 && (
         <div className="hidden overflow-hidden rounded-xl border border-line bg-paper md:block">
           <table className="w-full text-sm">
@@ -89,7 +89,9 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
                   <td className="px-3 py-2.5">{fmtDate(r.date) || "—"}</td>
                   <td className="px-3 py-2.5">{r.size}</td>
                   <td className="px-3 py-2.5"><Status on={r.published} /></td>
-                  <td className="px-3 py-2.5 text-right">{r.published && <Link href={r.href} className="font-semibold text-accent">Xem</Link>}</td>
+                  <td className="px-3 py-2.5">
+                    <RowActions type={r.contentType} slug={r.slug} title={r.title} published={r.published} href={r.href} />
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -110,7 +112,9 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
               {r.date ? `Buổi ${fmtDate(r.date)} · ` : ""}
               {r.size}
             </p>
-            {r.published && <Link href={r.href} className="mt-2 inline-block text-sm font-semibold text-accent">Xem</Link>}
+            <div className="mt-2">
+              <RowActions type={r.contentType} slug={r.slug} title={r.title} published={r.published} href={r.href} />
+            </div>
           </div>
         ))}
       </div>
