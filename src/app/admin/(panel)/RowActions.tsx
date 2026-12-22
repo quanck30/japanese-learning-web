@@ -52,6 +52,9 @@ export function RowActions({ type, slug, title, published, href }: Props) {
             Xem
           </Link>
         )}
+        <Link href={`/admin/edit/${type}/${slug}`} aria-label={`Sửa: ${title}`} className={`${BTN} border-line bg-surface text-accent`}>
+          Sửa
+        </Link>
         <button onClick={toggle} disabled={pending} aria-label={`${published ? "Ẩn" : "Công khai"}: ${title}`} className={`${BTN} ${published ? "border-line bg-surface" : "border-accent bg-accent text-white"}`}>
           {published ? "Ẩn" : "Công khai"}
         </button>
