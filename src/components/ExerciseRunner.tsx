@@ -207,7 +207,7 @@ export function ExerciseRunner({ ex }: { ex: PublicExercise }) {
             )}
             {s.passage ? (
               <div className="grid gap-4 lg:grid-cols-[1.15fr_1fr] lg:items-start">
-                <div className="rounded-xl border border-rule bg-surface p-5 lg:sticky lg:top-16 lg:max-h-[calc(100vh-5rem)] lg:overflow-auto" lang="ja">
+                <div className="min-w-0 rounded-xl border border-rule bg-surface p-5 lg:sticky lg:top-16 lg:max-h-[calc(100vh-5rem)] lg:overflow-auto" lang="ja">
                   <Passage text={s.passage} />
                 </div>
                 {questions}
