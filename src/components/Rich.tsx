@@ -74,7 +74,10 @@ export function Passage({ text }: { text: string }) {
                         const Cell = ri === 0 ? "th" : "td";
                         return (
                           <Cell key={ci} className={`min-w-24 border border-slate-400 px-2 py-1.5 ${ri === 0 ? "bg-slate-100" : ""}`}>
-                            <Rich text={c} />
+                            {/* スマホ：短い文は1行、長い文は 16rem で折り返す（行が縦に伸びすぎないように） */}
+                            <div className="max-md:w-max max-md:max-w-64">
+                              <Rich text={c} />
+                            </div>
                           </Cell>
                         );
                       })}
