@@ -49,6 +49,9 @@ function renderInline(text: string): ReactNode[] {
   return out;
 }
 
+// 表の列の区切り。ふりがな {漢字|よみ} の中の | では分けない
+const CELL_SEP = /\|(?![^{}|]*\})/;
+
 // 読解の本文：空行で段落、| a | b | で表
 export function Passage({ text }: { text: string }) {
   const blocks = text.split(/\n\s*\n/);
@@ -59,24 +62,27 @@ export function Passage({ text }: { text: string }) {
         if (lines.every((l) => l.trim().startsWith("|"))) {
           const rows = lines
             .filter((l) => !/^\|\s*-/.test(l.trim()))
-            .map((l) => l.trim().replace(/^\||\|$/g, "").split("|").map((c) => c.trim()));
+            .map((l) => l.trim().replace(/^\||\|$/g, "").split(CELL_SEP).map((c) => c.trim()));
           return (
-            <table key={i} className="my-3 w-full border-collapse font-sans text-sm leading-relaxed">
-              <tbody>
-                {rows.map((r, ri) => (
-                  <tr key={ri}>
-                    {r.map((c, ci) => {
-                      const Cell = ri === 0 ? "th" : "td";
-                      return (
-                        <Cell key={ci} className={`border border-slate-400 px-2 py-1.5 ${ri === 0 ? "bg-slate-100" : ""}`}>
-                          <Rich text={c} />
-                        </Cell>
-                      );
-                    })}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            // 列が多い表は、スマホで表だけを横スクロールさせる
+            <div key={i} className="my-3 overflow-x-auto">
+              <table className="w-full border-collapse font-sans text-sm leading-relaxed">
+                <tbody>
+                  {rows.map((r, ri) => (
+                    <tr key={ri}>
+                      {r.map((c, ci) => {
+                        const Cell = ri === 0 ? "th" : "td";
+                        return (
+                          <Cell key={ci} className={`min-w-24 border border-slate-400 px-2 py-1.5 ${ri === 0 ? "bg-slate-100" : ""}`}>
+                            <Rich text={c} />
+                          </Cell>
+                        );
+                      })}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           );
         }
         return (
